@@ -26,6 +26,8 @@ def create_app(config: dict | None = None) -> Flask:
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
         DIAS_ALERTA_VALIDADE=7,
+        SESSION_COOKIE_SECURE=os.environ.get("SESSION_COOKIE_SECURE", "0") == "1",
+        INICIALIZAR_BANCO=os.environ.get("INICIALIZAR_BANCO", "0") == "1",
     )
     if config:
         app.config.update(config)
@@ -33,11 +35,19 @@ def create_app(config: dict | None = None) -> Flask:
     os.makedirs(app.instance_path, exist_ok=True)
     db.init_app(app)
 
-    from . import auth, routes, seed
+    from . import auth, routes, saude, seed
 
     app.register_blueprint(auth.bp)
     app.register_blueprint(routes.bp)
+    app.register_blueprint(saude.bp)
     seed.registrar_comandos(app)
+
+    if app.config["INICIALIZAR_BANCO"]:
+        # Em produção (deploy): cria as tabelas e os dados fictícios de demonstração
+        # apenas se o banco ainda estiver vazio. Nunca apaga dados existentes.
+        with app.app_context():
+            db.create_all()
+            seed.popular_se_vazio()
 
     @app.errorhandler(404)
     def nao_encontrado(_erro):
