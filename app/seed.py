@@ -26,6 +26,14 @@ def popular_dados_ficticios(hoje: date | None = None) -> None:
     db.session.commit()
 
 
+def popular_se_vazio() -> bool:
+    """Popula os dados fictícios só quando não há nenhum usuário cadastrado."""
+    if db.session.query(Usuario).first() is not None:
+        return False
+    popular_dados_ficticios()
+    return True
+
+
 def registrar_comandos(app) -> None:
     @app.cli.command("seed")
     def seed():

@@ -66,6 +66,17 @@ Usuário de demonstração (fictício): `voluntario` / `cozinha123`.
 
 Para usar PostgreSQL, defina `DATABASE_URL` (ex.: `postgresql+psycopg://usuario:senha@host/banco`) e `SECRET_KEY` antes de rodar.
 
+## Deploy e monitoramento
+
+A aplicação está preparada para o [Render](https://render.com) pelo arquivo `render.yaml` (Blueprint):
+
+- **Web service** Python 3.12 com `gunicorn wsgi:app`;
+- **PostgreSQL gerenciado** (`DATABASE_URL` injetada automaticamente);
+- `SECRET_KEY` gerada pelo próprio Render, cookies de sessão com `Secure` e `HttpOnly`;
+- `INICIALIZAR_BANCO=1` cria as tabelas e os dados fictícios só se o banco estiver vazio.
+
+**Monitoramento pós-lançamento:** o endpoint público `GET /saude` responde `200` com `{"status": "ok", "banco": "ok"}` quando a aplicação e o banco estão no ar, e `503` quando o banco falha. Ele é usado pelo *health check* do Render (reinicia a instância com falha) e por um monitor externo de disponibilidade (UptimeRobot), que verifica a URL a cada 5 minutos e envia alerta por e-mail se o sistema cair. Os logs de acesso do gunicorn ficam disponíveis no painel do Render.
+
 ## Testes
 
 ```bash
