@@ -174,3 +174,40 @@ def test_entrega_invalida(app, codigo, tipo, campo):
     with pytest.raises(ErroValidacao) as erro:
         registrar_entrega(codigo, tipo, hoje=HOJE)
     assert erro.value.campo == campo
+
+
+# --- validade do lote na entrada (ajuste da 1ª rodada de validação) ----------
+
+def test_entrada_com_validade_mais_proxima_atualiza_alerta(app):
+    arroz = item("Arroz 5kg")
+    validade = date.today() + timedelta(days=3)
+    mov = registrar_movimentacao(arroz.id, "entrada", 5, validade=validade.isoformat())
+    assert mov.validade_lote == validade
+    assert arroz.validade == validade
+    assert alertas_do_item(arroz)[0].rotulo == "Validade próxima"
+
+
+def test_entrada_com_validade_mais_distante_mantem_a_mais_proxima(app):
+    leite = item("Leite integral 1L")
+    validade_atual = leite.validade
+    registrar_movimentacao(leite.id, "entrada", 6, validade=(date.today() + timedelta(days=60)).isoformat())
+    assert leite.validade == validade_atual
+
+
+def test_entrada_sem_validade_continua_permitida(app):
+    mov = registrar_movimentacao(item("Arroz 5kg").id, "entrada", 1, validade="")
+    assert mov.validade_lote is None
+
+
+@pytest.mark.parametrize("valor, trecho", [("31/12/2026", "formato"), ("2020-01-01", "vencido")])
+def test_validade_invalida(app, valor, trecho):
+    with pytest.raises(ErroValidacao, match=trecho) as erro:
+        registrar_movimentacao(item("Arroz 5kg").id, "entrada", 1, validade=valor)
+    assert erro.value.campo == "validade"
+
+
+def test_validade_e_ignorada_na_saida(app):
+    arroz = item("Arroz 5kg")
+    antes = arroz.validade
+    mov = registrar_movimentacao(arroz.id, "saida", 1, validade="2020-01-01")
+    assert mov.validade_lote is None and arroz.validade == antes

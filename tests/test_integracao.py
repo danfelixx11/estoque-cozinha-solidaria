@@ -144,3 +144,36 @@ def test_registrar_entrega_e_bloquear_duplicada(logado):
     dup = logado.post("/entregas", data={"codigo_familia": "F-012", "tipo": "cesta", "csrf_token": token})
     assert dup.status_code == 422
     assert "já recebeu cesta nesta semana" in dup.get_data(as_text=True)
+
+
+# --- Ajustes da 1ª rodada de validação ----------------------------------------
+
+def test_tela2_tem_busca_de_insumo_e_validade_do_lote(logado):
+    html = logado.get("/movimentar").get_data(as_text=True)
+    assert 'id="busca_insumo"' in html and 'type="date"' in html
+
+
+def test_entrada_de_doacao_com_validade_aparece_no_historico(logado):
+    from datetime import date, timedelta
+
+    validade = date.today() + timedelta(days=30)
+    pagina = logado.get("/movimentar").get_data(as_text=True)
+    html = logado.post(
+        "/movimentar",
+        data={"tipo": "entrada", "item_id": arroz_id(), "quantidade": "3",
+              "validade": validade.isoformat(), "csrf_token": extrair_csrf(pagina)},
+        follow_redirects=True,
+    ).get_data(as_text=True)
+    assert "Entrada de 3 un. de Arroz 5kg. Novo saldo: 9 un." in html
+    assert f"validade {validade:%d/%m/%Y}" in html
+
+
+def test_entrada_com_lote_vencido_mostra_erro(logado):
+    pagina = logado.get("/movimentar").get_data(as_text=True)
+    resposta = logado.post(
+        "/movimentar",
+        data={"tipo": "entrada", "item_id": arroz_id(), "quantidade": "3",
+              "validade": "2020-01-01", "csrf_token": extrair_csrf(pagina)},
+    )
+    assert resposta.status_code == 422
+    assert "Este lote já está vencido" in resposta.get_data(as_text=True)
