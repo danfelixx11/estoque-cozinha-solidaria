@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block titulo %}Movimentar Estoque{% endblock %}
+{% block conteudo %}
+<a class="voltar" href="{{ url_for('principal.menu') }}">← Início</a>
+<h1>Movimentar Estoque</h1>
+<p class="ajuda">Campos com <span aria-hidden="true">*</span><span class="sr">asterisco</span> são obrigatórios.</p>
+
+{% if erros %}
+<div class="aviso aviso--erro" role="alert">
+  <span class="aviso__icone" aria-hidden="true">!</span>
+  <p>Revise o campo destacado para continuar.</p>
+</div>
+{% endif %}
+
+<form method="post" class="formulario" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <fieldset class="{{ 'campo--erro' if erros.tipo }}" {% if erros.tipo %}aria-describedby="erro-tipo"{% endif %}>
+    <legend>1. Tipo de movimentação *</legend>
+    <div class="opcoes">
+      <label class="opcao">
+        <input type="radio" name="tipo" value="saida" {{ 'checked' if dados.get('tipo') == 'saida' }} required>
+        <span><strong>Saída</strong><br><small>Uso no preparo ou cesta</small></span>
+      </label>
+      <label class="opcao">
+        <input type="radio" name="tipo" value="entrada" {{ 'checked' if dados.get('tipo') == 'entrada' }}>
+        <span><strong>Entrada</strong><br><small>Doação ou compra</small></span>
+      </label>
+    </div>
+    {% if erros.tipo %}<p id="erro-tipo" class="erro"><span aria-hidden="true">⚠ </span>{{ erros.tipo }}</p>{% endif %}
+  </fieldset>
+
+  <label for="item_id">2. Insumo *</label>
+  <select id="item_id" name="item_id" required class="{{ 'campo--erro' if erros.item }}"
+          {% if erros.item %}aria-invalid="true" aria-describedby="erro-item"{% endif %}>
+    <option value="">Selecione o insumo</option>
+    {% for item in itens %}
+    <option value="{{ item.id }}" {{ 'selected' if dados.get('item_id') == item.id|string }}>
+      {{ item.nome }} — saldo {{ item.saldo }} {{ item.unidade }} · mínimo {{ item.estoque_minimo }} {{ item.unidade }}
+    </option>
+    {% endfor %}
+  </select>
+  {% if erros.item %}<p id="erro-item" class="erro"><span aria-hidden="true">⚠ </span>{{ erros.item }}</p>{% endif %}
+
+  <label for="quantidade">3. Quantidade *</label>
+  <input id="quantidade" name="quantidade" type="number" inputmode="numeric" min="1" step="1" required
+         value="{{ dados.get('quantidade', '') }}" class="{{ 'campo--erro' if erros.quantidade }}"
+         {% if erros.quantidade %}aria-invalid="true" aria-describedby="erro-quantidade"{% endif %}>
+  {% if erros.quantidade %}<p id="erro-quantidade" class="erro"><span aria-hidden="true">⚠ </span>{{ erros.quantidade }}</p>{% endif %}
+
+  <label for="observacao">Observação (opcional)</label>
+  <input id="observacao" name="observacao" type="text" maxlength="200" value="{{ dados.get('observacao', '') }}">
+
+  <button class="botao botao--primario" type="submit">Confirmar movimentação</button>
+  <a class="botao botao--claro" href="{{ url_for('principal.menu') }}">Cancelar e voltar</a>
+</form>
+<p class="rodape">Os dados são conferidos novamente pelo servidor antes de gravar.</p>
+{% endblock %}

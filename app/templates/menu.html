@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block titulo %}Menu inicial{% endblock %}
+{% block conteudo %}
+<p class="saudacao">Olá, {{ g.usuario.nome }}</p>
+{% set total = alertas_baixo + alertas_validade %}
+{% if total %}
+<section class="aviso aviso--alerta" aria-labelledby="titulo-alertas">
+  <span class="aviso__icone" aria-hidden="true">!</span>
+  <div>
+    <h2 id="titulo-alertas" class="aviso__titulo">{{ total }} alerta{{ 's' if total != 1 }} ativo{{ 's' if total != 1 }}</h2>
+    <p>{{ alertas_baixo }} item{{ 's' if alertas_baixo != 1 }} com estoque baixo · {{ alertas_validade }} item{{ 's' if alertas_validade != 1 }} com validade próxima</p>
+    <a class="link-forte" href="{{ url_for('principal.estoque', filtro='com_alerta') }}">Ver alertas agora</a>
+  </div>
+</section>
+{% else %}
+<div class="aviso aviso--sucesso" role="status">
+  <span class="aviso__icone" aria-hidden="true">✓</span>
+  <p>Nenhum alerta ativo no estoque.</p>
+</div>
+{% endif %}
+
+<h2 class="secao">Ações do dia</h2>
+<nav class="acoes" aria-label="Ações do dia">
+  <a class="cartao cartao--principal" href="{{ url_for('principal.movimentar') }}">
+    <span class="cartao__icone" aria-hidden="true">⇅</span>
+    <span><strong class="cartao__titulo">Movimentar Estoque</strong>
+    <span class="cartao__desc">Registrar uso no preparo, cesta ou doação recebida</span></span>
+  </a>
+  <a class="cartao" href="{{ url_for('principal.entregas') }}">
+    <span class="cartao__icone" aria-hidden="true">🧺</span>
+    <span><strong class="cartao__titulo">Entregas às Famílias</strong>
+    <span class="cartao__desc">Registrar e consultar marmitas e cestas</span></span>
+  </a>
+  <a class="cartao" href="{{ url_for('principal.estoque') }}">
+    <span class="cartao__icone" aria-hidden="true">☰</span>
+    <span><strong class="cartao__titulo">Estoque e Alertas</strong>
+    <span class="cartao__desc">{{ total }} alerta{{ 's' if total != 1 }} · ver saldos e validades</span></span>
+  </a>
+</nav>
+<p class="rodape">Atualizado às {{ atualizado_em.strftime('%H:%M') }}</p>
+{% endblock %}

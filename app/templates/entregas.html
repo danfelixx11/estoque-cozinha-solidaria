@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block titulo %}Entregas às Famílias{% endblock %}
+{% block conteudo %}
+<a class="voltar" href="{{ url_for('principal.menu') }}">← Início</a>
+<h1>Entregas às Famílias</h1>
+<p class="ajuda">Use o código da família (ex.: F-012). Não registre nomes, telefones ou endereços.</p>
+
+<form method="post" class="formulario" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="codigo_familia">Código da família *</label>
+  <input id="codigo_familia" name="codigo_familia" type="text" maxlength="20" required
+         value="{{ dados.get('codigo_familia', '') }}" class="{{ 'campo--erro' if erros.codigo_familia }}"
+         {% if erros.codigo_familia %}aria-invalid="true" aria-describedby="erro-codigo"{% endif %}>
+  {% if erros.codigo_familia %}<p id="erro-codigo" class="erro"><span aria-hidden="true">⚠ </span>{{ erros.codigo_familia }}</p>{% endif %}
+
+  <fieldset class="{{ 'campo--erro' if erros.tipo }}">
+    <legend>Tipo de entrega *</legend>
+    <div class="opcoes">
+      <label class="opcao"><input type="radio" name="tipo" value="marmita" {{ 'checked' if dados.get('tipo') == 'marmita' }}> <strong>Marmita</strong></label>
+      <label class="opcao"><input type="radio" name="tipo" value="cesta" {{ 'checked' if dados.get('tipo') == 'cesta' }}> <strong>Cesta</strong></label>
+    </div>
+    {% if erros.tipo %}<p class="erro"><span aria-hidden="true">⚠ </span>{{ erros.tipo }}</p>{% endif %}
+  </fieldset>
+  <button class="botao botao--primario" type="submit">Registrar entrega</button>
+</form>
+
+<h2 class="secao">Entregas recentes</h2>
+<ul class="historico" role="list">
+  {% for e in recentes %}
+  <li>{{ e.data_entrega.strftime('%d/%m') }} · Família {{ e.codigo_familia }} · {{ e.tipo }}</li>
+  {% else %}
+  <li>Nenhuma entrega registrada ainda.</li>
+  {% endfor %}
+</ul>
+{% endblock %}
