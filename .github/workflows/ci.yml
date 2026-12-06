@@ -46,7 +46,8 @@ jobs:
           pip install -r requirements-dev.txt
 
       - name: Verificar se a aplicação inicia
-        run: python -c "from app import create_app; create_app({'SQLALCHEMY_DATABASE_URI': 'sqlite:///:memory:'})"
+        run: |
+          python -c "from app import create_app; create_app({'SQLALCHEMY_DATABASE_URI': 'sqlite:///:memory:'})"
 
       - name: Rodar testes com cobertura
         env:
