@@ -11,3 +11,9 @@ def test_converte_url_postgres_do_provedor(monkeypatch):
 def test_comando_seed(app):
     resultado = app.test_cli_runner().invoke(args=["seed"])
     assert "dados fictícios" in resultado.output
+
+
+def test_converte_url_postgresql_do_render(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", "postgresql://u:s@host/banco")
+    app = create_app({"TESTING": True})
+    assert app.config["SQLALCHEMY_DATABASE_URI"] == "postgresql+psycopg://u:s@host/banco"
