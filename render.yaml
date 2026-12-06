@@ -1,0 +1,30 @@
+# Blueprint de deploy no Render (render.com): aplicação web + PostgreSQL gerenciado.
+services:
+  - type: web
+    name: estoque-cozinha-solidaria
+    runtime: python
+    plan: free
+    region: virginia
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn wsgi:app --preload --workers 2 --bind 0.0.0.0:$PORT --access-logfile -
+    healthCheckPath: /saude
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SESSION_COOKIE_SECURE
+        value: "1"
+      - key: INICIALIZAR_BANCO
+        value: "1"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: estoque-db
+          property: connectionString
+
+databases:
+  - name: estoque-db
+    plan: free
+    region: virginia
+    databaseName: estoque
