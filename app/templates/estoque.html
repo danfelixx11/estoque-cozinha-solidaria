@@ -41,7 +41,7 @@
 <h2 class="secao">Últimas movimentações</h2>
 <ul class="historico" role="list">
   {% for mov in ultimas %}
-  <li>{{ mov.criado_em.strftime('%d/%m %H:%M') }} · {{ 'Saída' if mov.tipo == 'saida' else 'Entrada' }} de {{ mov.quantidade }} {{ mov.item.unidade }} de {{ mov.item.nome }}{% if mov.observacao %} ({{ mov.observacao }}){% endif %}</li>
+  <li>{{ mov.criado_em.strftime('%d/%m %H:%M') }} · {{ 'Saída' if mov.tipo == 'saida' else 'Entrada' }} de {{ mov.quantidade }} {{ mov.item.unidade }} de {{ mov.item.nome }}{% if mov.validade_lote %} · validade {{ mov.validade_lote.strftime('%d/%m/%Y') }}{% endif %}{% if mov.observacao %} ({{ mov.observacao }}){% endif %}</li>
   {% endfor %}
 </ul>
 {% endif %}
