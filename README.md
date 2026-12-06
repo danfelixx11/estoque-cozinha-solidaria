@@ -1,0 +1,1 @@
+# estoque-cozinha-solidaria
