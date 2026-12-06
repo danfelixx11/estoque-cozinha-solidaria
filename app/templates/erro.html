@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titulo %}Aviso{% endblock %}
+{% block conteudo %}
+<div class="aviso aviso--erro" role="alert">
+  <span class="aviso__icone" aria-hidden="true">!</span>
+  <p>{{ mensagem }}</p>
+</div>
+<a class="botao botao--claro" href="{{ url_for('principal.menu') }}">Voltar ao início</a>
+{% endblock %}

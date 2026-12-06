@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Controle de Estoque{% endblock %} · Cozinha Sabor do Bairro</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
+</head>
+<body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+  <header class="topo">
+    <div>
+      <p class="topo__org">Cozinha Sabor do Bairro</p>
+      <p class="topo__app">Controle de Estoque e Entregas</p>
+    </div>
+    {% if g.usuario %}
+    <form method="post" action="{{ url_for('auth.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="botao botao--claro botao--pequeno" type="submit">Sair</button>
+    </form>
+    {% endif %}
+  </header>
+  <main id="conteudo" class="conteudo">
+    {% with mensagens = get_flashed_messages(with_categories=true) %}
+      {% for categoria, mensagem in mensagens %}
+        <div class="aviso aviso--{{ categoria }}" role="status">
+          <span class="aviso__icone" aria-hidden="true">{% if categoria == 'sucesso' %}✓{% else %}i{% endif %}</span>
+          <p>{{ mensagem }}</p>
+        </div>
+      {% endfor %}
+    {% endwith %}
+    {% block conteudo %}{% endblock %}
+  </main>
+</body>
+</html>

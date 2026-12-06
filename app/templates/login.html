@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block titulo %}Entrar{% endblock %}
+{% block conteudo %}
+<h1>Entrar</h1>
+<p class="ajuda">Use o usuário fornecido pela coordenação da cozinha.</p>
+{% if erro %}
+<div class="aviso aviso--erro" role="alert">
+  <span class="aviso__icone" aria-hidden="true">!</span>
+  <p>{{ erro }}</p>
+</div>
+{% endif %}
+<form method="post" class="formulario" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="login">Usuário</label>
+  <input id="login" name="login" type="text" autocomplete="username" required autofocus>
+  <label for="senha">Senha</label>
+  <input id="senha" name="senha" type="password" autocomplete="current-password" required>
+  <button class="botao botao--primario" type="submit">Entrar</button>
+</form>
+{% endblock %}

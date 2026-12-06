@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block titulo %}Estoque e Alertas{% endblock %}
+{% block conteudo %}
+<a class="voltar" href="{{ url_for('principal.menu') }}">← Início</a>
+<h1>Estoque e Alertas</h1>
+
+<nav class="filtros" aria-label="Filtrar itens">
+  <a class="filtro" href="{{ url_for('principal.estoque', filtro='todos') }}" {% if filtro not in ('com_alerta', 'sem_alerta') %}aria-current="page"{% endif %}>Todos ({{ total }})</a>
+  <a class="filtro" href="{{ url_for('principal.estoque', filtro='com_alerta') }}" {% if filtro == 'com_alerta' %}aria-current="page"{% endif %}>Com alerta ({{ total_com_alerta }})</a>
+  <a class="filtro" href="{{ url_for('principal.estoque', filtro='sem_alerta') }}" {% if filtro == 'sem_alerta' %}aria-current="page"{% endif %}>Sem alerta ({{ total_sem_alerta }})</a>
+</nav>
+
+<ul class="lista" role="list">
+  {% for item, alertas in itens %}
+    {% set tipo = alertas[0].tipo if alertas else 'ok' %}
+    <li class="item item--{{ tipo }}">
+      <div class="item__cabecalho">
+        <h2 class="item__nome">{{ item.nome }}</h2>
+        {% if alertas %}
+          {% for alerta in alertas %}
+          <span class="selo selo--{{ alerta.tipo }}">
+            <span aria-hidden="true">{{ '⏰' if alerta.tipo == 'validade_proxima' else '↓' }}</span> {{ alerta.rotulo }}
+          </span>
+          {% endfor %}
+        {% else %}
+          <span class="selo selo--ok"><span aria-hidden="true">✓</span> Sem alerta</span>
+        {% endif %}
+      </div>
+      {% for alerta in alertas %}
+        <p class="item__detalhe">{{ alerta.rotulo }}: {{ alerta.detalhe }}</p>
+      {% endfor %}
+      <p class="item__detalhe">Saldo: {{ item.saldo }} {{ item.unidade }} · mínimo {{ item.estoque_minimo }} {{ item.unidade }}
+        {% if item.validade %} · validade {{ item.validade.strftime('%d/%m/%Y') }}{% endif %}</p>
+    </li>
+  {% else %}
+    <li class="item"><p>Nenhum item neste filtro.</p></li>
+  {% endfor %}
+</ul>
+
+{% if ultimas %}
+<h2 class="secao">Últimas movimentações</h2>
+<ul class="historico" role="list">
+  {% for mov in ultimas %}
+  <li>{{ mov.criado_em.strftime('%d/%m %H:%M') }} · {{ 'Saída' if mov.tipo == 'saida' else 'Entrada' }} de {{ mov.quantidade }} {{ mov.item.unidade }} de {{ mov.item.nome }}{% if mov.observacao %} ({{ mov.observacao }}){% endif %}</li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+<div class="acoes-finais">
+  <a class="botao botao--primario" href="{{ url_for('principal.movimentar') }}">Nova movimentação</a>
+  <a class="botao botao--claro" href="{{ url_for('principal.menu') }}">Menu inicial</a>
+</div>
+{% endblock %}
