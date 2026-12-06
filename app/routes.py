@@ -53,7 +53,7 @@ def movimentar():
             descricao = "Saída" if mov.tipo == "saida" else "Entrada"
             flash(
                 f"Movimentação registrada — {descricao} de {mov.quantidade} {mov.item.unidade} de {mov.item.nome}. "
-                f"Novo saldo: {mov.item.saldo} {mov.item.unidade}.",
+                f"Novo saldo: {mov.item.saldo} {mov.item.unidade}",
                 "sucesso",
             )
             return redirect(url_for("principal.estoque"))
