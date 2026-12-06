@@ -17,8 +17,12 @@ def create_app(config: dict | None = None) -> Flask:
     app = Flask(__name__, instance_relative_config=True)
 
     database_url = os.environ.get("DATABASE_URL", "sqlite:///estoque.db")
-    if database_url.startswith("postgres://"):
-        database_url = database_url.replace("postgres://", "postgresql+psycopg://", 1)
+    # O Render entrega "postgresql://" (ou "postgres://"); sem o driver na URL o
+    # SQLAlchemy procura o psycopg2, que não está instalado. Força o psycopg 3.
+    for prefixo in ("postgres://", "postgresql://"):
+        if database_url.startswith(prefixo):
+            database_url = database_url.replace(prefixo, "postgresql+psycopg://", 1)
+            break
 
     app.config.update(
         SECRET_KEY=os.environ.get("SECRET_KEY", "dev-somente-local"),
