@@ -47,14 +47,36 @@ def converter_quantidade(valor: str | int | None) -> int:
     return quantidade
 
 
+def converter_validade(valor: str | date | None, hoje: date | None = None) -> date | None:
+    """Converte a validade do lote (AAAA-MM-DD, formato do campo de data). Vazio = não informada."""
+    if valor is None or (isinstance(valor, str) and valor.strip() == ""):
+        return None
+    if isinstance(valor, date):
+        validade = valor
+    else:
+        try:
+            validade = date.fromisoformat(valor.strip())
+        except ValueError:
+            raise ErroValidacao("validade", "Informe a validade no formato dia/mês/ano.")
+    if validade < (hoje or date.today()):
+        raise ErroValidacao("validade", "Este lote já está vencido. Confira a data antes de registrar.")
+    return validade
+
+
 def registrar_movimentacao(
     item_id: int | str | None,
     tipo: str | None,
     quantidade: str | int | None,
     observacao: str | None = None,
     usuario_id: int | None = None,
+    validade: str | date | None = None,
+    hoje: date | None = None,
 ) -> MovimentacaoEstoque:
-    """Registra uma entrada ou saída e atualiza o saldo do item (RF02)."""
+    """Registra uma entrada ou saída e atualiza o saldo do item (RF02).
+
+    Em entradas, a validade do lote recebido é opcional; quando informada,
+    o item passa a considerar a validade mais próxima para os alertas.
+    """
     if tipo not in TIPOS_MOVIMENTACAO:
         raise ErroValidacao("tipo", "Escolha se é uma saída ou uma entrada.")
 
@@ -75,11 +97,19 @@ def registrar_movimentacao(
             f"Quantidade maior que o saldo disponível. Informe um valor de 1 a {item.saldo}.",
         )
 
+    validade_lote = converter_validade(validade, hoje) if tipo == "entrada" else None
     observacao = (observacao or "").strip()[:200] or None
 
     item.saldo = item.saldo + qtd if tipo == "entrada" else item.saldo - qtd
+    if validade_lote and (item.validade is None or validade_lote < item.validade):
+        item.validade = validade_lote
     movimentacao = MovimentacaoEstoque(
-        item=item, tipo=tipo, quantidade=qtd, observacao=observacao, usuario_id=usuario_id
+        item=item,
+        tipo=tipo,
+        quantidade=qtd,
+        observacao=observacao,
+        usuario_id=usuario_id,
+        validade_lote=validade_lote,
     )
     db.session.add(movimentacao)
     db.session.commit()

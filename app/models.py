@@ -46,6 +46,7 @@ class MovimentacaoEstoque(db.Model):
     tipo: Mapped[str] = mapped_column(String(10))
     quantidade: Mapped[int]
     observacao: Mapped[str | None] = mapped_column(String(200))
+    validade_lote: Mapped[date | None] = mapped_column(default=None)
     criado_em: Mapped[datetime] = mapped_column(default=datetime.now)
 
     item: Mapped[ItemEstoque] = relationship(back_populates="movimentacoes")

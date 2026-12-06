@@ -31,6 +31,8 @@
   </fieldset>
 
   <label for="item_id">2. Insumo *</label>
+  <label for="busca_insumo" class="sr">Buscar insumo pelo nome</label>
+  <input id="busca_insumo" type="search" placeholder="Digite para buscar o insumo (ex.: arroz)" autocomplete="off" hidden>
   <select id="item_id" name="item_id" required class="{{ 'campo--erro' if erros.item }}"
           {% if erros.item %}aria-invalid="true" aria-describedby="erro-item"{% endif %}>
     <option value="">Selecione o insumo</option>
@@ -48,6 +50,15 @@
          {% if erros.quantidade %}aria-invalid="true" aria-describedby="erro-quantidade"{% endif %}>
   {% if erros.quantidade %}<p id="erro-quantidade" class="erro"><span aria-hidden="true">⚠ </span>{{ erros.quantidade }}</p>{% endif %}
 
+  <div id="bloco-validade">
+    <label for="validade">Validade do lote (opcional, só para entradas)</label>
+    <p class="ajuda" id="ajuda-validade">Informe a data impressa na embalagem da doação recebida. O alerta de validade passa a usar a data mais próxima.</p>
+    <input id="validade" name="validade" type="date" min="{{ hoje }}" value="{{ dados.get('validade', '') }}"
+           class="{{ 'campo--erro' if erros.validade }}"
+           aria-describedby="ajuda-validade{% if erros.validade %} erro-validade{% endif %}" {% if erros.validade %}aria-invalid="true"{% endif %}>
+    {% if erros.validade %}<p id="erro-validade" class="erro"><span aria-hidden="true">⚠ </span>{{ erros.validade }}</p>{% endif %}
+  </div>
+
   <label for="observacao">Observação (opcional)</label>
   <input id="observacao" name="observacao" type="text" maxlength="200" value="{{ dados.get('observacao', '') }}">
 
@@ -55,4 +66,5 @@
   <a class="botao botao--claro" href="{{ url_for('principal.menu') }}">Cancelar e voltar</a>
 </form>
 <p class="rodape">Os dados são conferidos novamente pelo servidor antes de gravar.</p>
+<script src="{{ url_for('static', filename='movimentar.js') }}"></script>
 {% endblock %}

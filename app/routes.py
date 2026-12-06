@@ -1,5 +1,5 @@
 """Camada de apresentação: rotas das telas do MVP."""
-from datetime import datetime
+from datetime import date, datetime
 
 from flask import Blueprint, current_app, flash, g, redirect, render_template, request, url_for
 from sqlalchemy import select
@@ -45,6 +45,7 @@ def movimentar():
                 quantidade=dados.get("quantidade"),
                 observacao=dados.get("observacao"),
                 usuario_id=g.usuario.id,
+                validade=dados.get("validade"),
             )
         except ErroValidacao as erro:
             db.session.rollback()
@@ -58,7 +59,9 @@ def movimentar():
             )
             return redirect(url_for("principal.estoque"))
 
-    return render_template("movimentar.html", itens=itens, erros=erros, dados=dados), (422 if erros else 200)
+    return render_template(
+        "movimentar.html", itens=itens, erros=erros, dados=dados, hoje=date.today().isoformat()
+    ), (422 if erros else 200)
 
 
 @bp.route("/estoque")
