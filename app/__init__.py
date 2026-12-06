@@ -32,6 +32,9 @@ def create_app(config: dict | None = None) -> Flask:
         DIAS_ALERTA_VALIDADE=7,
         SESSION_COOKIE_SECURE=os.environ.get("SESSION_COOKIE_SECURE", "0") == "1",
         INICIALIZAR_BANCO=os.environ.get("INICIALIZAR_BANCO", "0") == "1",
+        # Testa a conexão antes de usar e descarta as que caíram (banco gerenciado
+        # pode encerrar conexões ociosas).
+        SQLALCHEMY_ENGINE_OPTIONS={"pool_pre_ping": True},
     )
     if config:
         app.config.update(config)
@@ -52,6 +55,10 @@ def create_app(config: dict | None = None) -> Flask:
         with app.app_context():
             db.create_all()
             seed.popular_se_vazio()
+            # Com gunicorn --preload este código roda no processo principal, antes
+            # de criar os workers. Fecha as conexões abertas aqui para que cada
+            # worker abra as suas: conexão compartilhada entre processos quebra o SSL.
+            db.engine.dispose()
 
     @app.errorhandler(404)
     def nao_encontrado(_erro):
